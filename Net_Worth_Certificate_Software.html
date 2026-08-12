@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Net Worth Certificate Software</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#eef2f6;font-family:Arial,Helvetica,sans-serif;color:#172b43}
+.app{max-width:1200px;margin:auto;padding:20px}
+.panel{background:#fff;border-radius:14px;padding:20px;margin-bottom:16px;box-shadow:0 4px 18px #00000012}
+h1{margin:0 0 5px}.muted{color:#6b7785;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.field label{display:block;font-weight:700;font-size:13px;margin-bottom:5px}
+.field input,.field textarea{width:100%;padding:10px;border:1px solid #cbd5df;border-radius:7px;font-size:14px}
+.field textarea{min-height:65px;resize:vertical}
+h2{font-size:19px;margin:0 0 14px}
+button{border:0;border-radius:8px;padding:12px 18px;background:#1769aa;color:white;font-weight:700;cursor:pointer;margin:4px}
+button.green{background:#3e9b55} button.gray{background:#68798a}
+.table-wrap{overflow:auto} table.formtable{width:100%;border-collapse:collapse;min-width:760px}
+.formtable th,.formtable td{border:1px solid #d5dde5;padding:6px}
+.formtable th{background:#eef4f8;font-size:12px}
+.formtable input{width:100%;border:0;padding:7px}
+.sum{text-align:right;font-weight:700;font-size:17px;margin-top:10px}
+.status{padding:10px;border-radius:7px;background:#edf7ef;margin-top:8px;display:none}
+
+#output{display:none}
+.sheet{width:210mm;min-height:297mm;background:white;margin:0 auto 10mm;padding:20mm 18mm 18mm;position:relative;box-shadow:0 1px 7px #0002;font-family:Arial,Helvetica,sans-serif;font-size:10.5pt;line-height:1.32}
+.sheet .topline{font-size:8.5pt;font-weight:bold;text-align:center;border-bottom:1px solid #222;padding-bottom:2px;margin-bottom:12px}
+.sheet h3{font-size:11pt;margin:8px 0 5px}.sheet h4{font-size:10.5pt;margin:7px 0 4px}
+.sheet p{margin:6px 0;text-align:justify}
+.sheet .title{font-size:15pt;font-weight:bold;text-align:left;line-height:1.05;margin-bottom:12px}
+.sheet .pageNo{position:absolute;bottom:9mm;left:0;right:0;text-align:center;font-weight:bold}
+.sheet .sign{margin-top:28px}.sheet .rightsign{text-align:left;margin-top:35px}
+.sheet table{width:100%;border-collapse:collapse;font-size:9pt}
+.sheet th,.sheet td{border:1px solid #333;padding:4px;vertical-align:top}
+.sheet th{background:#d9d9d9}.sheet .assethead{background:#d9d9d9;font-weight:bold}
+.sheet .total{background:#cfcfcf;font-weight:bold}
+.sheet .smallnote{font-style:italic;font-size:9pt}
+.sheet .center{text-align:center}
+.pagebreak{page-break-before:always}
+
+@media(max-width:800px){
+ .grid{grid-template-columns:1fr}.sheet{width:100%;min-height:auto;padding:18px}
+}
+@media print{
+ body{background:white}.app{display:none!important}#output{display:block!important}
+ .sheet{box-shadow:none;margin:0;width:210mm;height:297mm;min-height:297mm;padding:20mm 18mm 18mm;page-break-after:always}
+ .sheet:last-child{page-break-after:auto}
+ @page{size:A4;margin:0}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="panel">
+<h1>Net Worth Certificate Generator</h1>
+<div class="muted">Pages 46–49 template • Fill the form once per client • Generate → Print / Save PDF</div>
+</div>
+
+<div class="panel">
+<h2>1. Client / Certificate Details</h2>
+<div class="grid">
+<div class="field"><label>Client / Individual Name</label><input id="clientName"></div>
+<div class="field"><label>Client Address</label><textarea id="clientAddress"></textarea></div>
+<div class="field"><label>Client Phone (office record)</label><input id="clientPhone"></div>
+<div class="field"><label>Appointing Authority</label><input id="authority"></div>
+<div class="field"><label>Authority Address</label><textarea id="authorityAddress"></textarea></div>
+<div class="field"><label>Request / Engagement Letter Date</label><input id="letterDate" type="date"></div>
+<div class="field"><label>Statement Date / As-at Date</label><input id="statementDate" type="date"></div>
+<div class="field"><label>Certificate Date</label><input id="certificateDate" type="date"></div>
+<div class="field"><label>Type of Visa</label><input id="visaType" placeholder="e.g. Visitor / Student / Business"></div>
+<div class="field"><label>Place of Signature</label><input id="signPlace" placeholder="Ahmedabad"></div>
+<div class="field"><label>UDIN</label><input id="udin"></div>
+</div>
+</div>
+
+<div class="panel">
+<h2>2. Assets</h2>
+<div class="table-wrap"><table class="formtable" id="assetForm">
+<thead><tr><th>S.No.</th><th>Particulars</th><th>Identification details</th><th>Cost (Rs.)</th><th>Market Value / Value considered for Net-worth (Rs.)</th><th>Basis of valuation</th></tr></thead>
+<tbody></tbody></table></div>
+<div class="sum">Total Assets (A): ₹ <span id="assetSum">0.00</span></div>
+</div>
+
+<div class="panel">
+<h2>3. Liabilities</h2>
+<div class="table-wrap"><table class="formtable" id="liabilityForm">
+<thead><tr><th>S.No.</th><th>Particulars</th><th>Details</th><th>Amount (Rs.)</th></tr></thead>
+<tbody></tbody></table></div>
+<div class="sum">Total Liabilities (B): ₹ <span id="liabSum">0.00</span></div>
+<div class="sum">Net Worth (A - B): ₹ <span id="netSum">0.00</span></div>
+</div>
+
+<div class="panel">
+<button class="green" onclick="generate()">Generate Certificate</button>
+<button onclick="window.print()">Print / Save as PDF</button>
+<button onclick="downloadPDF()">Download PDF</button>
+<button onclick="downloadWord()">Download Word</button>
+<button class="gray" onclick="resetForm()">Clear Form</button>
+<div class="muted" style="margin-top:10px">
+Signature/stamp images: put <b>CA_SIGN.png</b> and <b>CA_STAMP.png</b> in the same folder as this HTML file.
+</div>
+<div id="status" class="status">Certificate generated below. Use Print / Save as PDF.</div>
+</div>
+</div>
+
+<div id="output"></div>
+
+<script>
+/* ============================================================
+   CA / FIRM DETAILS
+   ------------------------------------------------------------
+   BHAI: BAAD ME SIRF IS SECTION ME APNI DETAILS HARD-CODE KARNA.
+   ============================================================ */
+const CA = {
+  firmName: "D R PRAJAPATI & ASSOCIATES",
+  memberName: "CA DILIP PRAJAPATI",
+  designation: "Chartered Accountant",
+  membershipNo: "1233424.",
+  frn: "435435345",
+  firmAddress: "50/1 Happy Home Shopping Centre, behind Sureshwar Provision Stores, Shastrinagar, Naranpura, 380013",
+  place: "AHMEDABAD"
+};
+/* ============================================================ */
+
+const assetDefaults = [
+ ["1","Immovable Property"],
+ ["2","Movable Property (e.g., Vehicles)"],
+ ["3","Bank Balances (Savings/Current/FD)"],
+ ["4","Investments (Shares/Mutual Funds)"],
+ ["5","Other Assets (Jewellery, etc.)"]
+];
+const liabilityDefaults = [
+ ["1","Loans (Bank/Mortgage)"],
+ ["2","Credit Card Balances"],
+ ["3","Other Liabilities"]
+];
+
+function buildForms(){
+ const a=document.querySelector("#assetForm tbody");
+ a.innerHTML=assetDefaults.map(x=>`<tr>
+ <td>${x[0]}</td><td><input value="${x[1]}"></td><td><input></td>
+ <td><input class="assetCost" inputmode="decimal"></td>
+ <td><input class="assetValue" inputmode="decimal" oninput="calculate()"></td><td><input></td></tr>`).join("");
+ const l=document.querySelector("#liabilityForm tbody");
+ l.innerHTML=liabilityDefaults.map(x=>`<tr>
+ <td>${x[0]}</td><td><input value="${x[1]}"></td><td><input></td>
+ <td><input class="liabilityValue" inputmode="decimal" oninput="calculate()"></td></tr>`).join("");
+}
+function num(v){return parseFloat(String(v||"").replace(/,/g,""))||0}
+function fmt(v){return Number(v).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2})}
+function dateText(id){
+ const v=document.getElementById(id).value;if(!v)return "................";
+ const [y,m,d]=v.split("-");return `${d}-${m}-${y}`;
+}
+function esc(v){return String(v||"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]))}
+function calculate(){
+ let a=[...document.querySelectorAll(".assetValue")].reduce((s,e)=>s+num(e.value),0);
+ let l=[...document.querySelectorAll(".liabilityValue")].reduce((s,e)=>s+num(e.value),0);
+ document.getElementById("assetSum").textContent=fmt(a);
+ document.getElementById("liabSum").textContent=fmt(l);
+ document.getElementById("netSum").textContent=fmt(a-l);
+ return {a,l,n:a-l};
+}
+function rowData(sel){
+ return [...document.querySelectorAll(sel)].map(tr=>[...tr.querySelectorAll("input")].map(i=>i.value));
+}
+function generate(){
+ const totals=calculate();
+ const name=esc(document.getElementById("clientName").value);
+ const addr=esc(document.getElementById("clientAddress").value).replace(/\n/g,"<br>");
+ const authority=esc(document.getElementById("authority").value);
+ const authorityAddress=esc(document.getElementById("authorityAddress").value).replace(/\n/g,"<br>");
+ const letter=dateText("letterDate"), statement=dateText("statementDate"), cert=dateText("certificateDate");
+ const visa=esc(document.getElementById("visaType").value), place=esc(document.getElementById("signPlace").value)||esc(CA.place);
+ const udin=esc(document.getElementById("udin").value);
+ const assets=rowData("#assetForm tbody tr"), liabs=rowData("#liabilityForm tbody tr");
+
+ const assetRows=assets.map(r=>`<tr><td>${r[0]}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td>${fmt(num(r[3]))}</td><td>${fmt(num(r[4]))}</td><td>${esc(r[5])}</td></tr>`).join("");
+ const liabilityRows=liabs.map(r=>`<tr><td>${r[0]}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td>${fmt(num(r[3]))}</td></tr>`).join("");
+
+ document.getElementById("output").innerHTML=`
+ <section class="sheet">
+  <div class="topline">HB on Certificates by Chartered Accountants: Comprehensive Checklist &amp; Formats</div>
+  <div class="title">ii. Independent Practitioner’s Certificate on Net worth<br>where no books of account have been maintained (For VISA Application purpose)</div>
+  <p>To</p><p>${authority || "[Name of the Appointing Authority]"}<br>${authorityAddress || "[Address]"}</p>
+  <p>………….<br>………….</p>
+  <p><b>Independent Practitioner’s Certificate on Net worth (For VISA Application purpose) as at ${statement}</b></p>
+  <p>1. I/we have been requested by Mr./ Mrs. <b>${name || "[Name of Individual]"}</b>, residing at … <b>${addr || "[address of individual]"}</b> vide letter dated <b>${letter}</b> to issue Certificate on his/ her Net worth for VISA Application purpose. The accompanying Statement of Net worth as at <b>${statement}</b> (the “Statement”) of Mr./ Mrs. prepared by him/her, contains the details of his/her assets and liabilities, for submission to <b>${authority || "[Name of the authority]"}</b> in connection with <b>${visa || "[type of visa]"}</b>. The Statement has been initialled by me/us for identification purposes only.</p>
+  <h3>Individual’s Responsibility for the Statement</h3>
+  <p>2. The preparation of the accompanying Statement is the responsibility of the <b>${name || "[Name of the Individual]"}</b> including the maintenance of all relevant supporting records and documents. This responsibility also includes the design, implementation and maintenance of internal control relevant to the preparation and presentation of the Statement and applying an appropriate basis of preparation; and making estimates that are reasonable in the circumstances.</p>
+  <p>3. The Individual is also responsible for submitting all the details including the original deeds, documents, records of his/her assets and liabilities as at … <b>${statement}</b> (“details”).</p>
+  <h3>Practitioner’s Responsibility</h3>
+  <p>4. Pursuant to the requirements of VISA application, it is my/our responsibility to provide limited assurance as to whether the Statement presented to me/us is in agreement with the details referred in paragraph 3 above.</p>
+  <div class="pageNo">46</div>
+ </section>
+
+ <section class="sheet pagebreak">
+  <div class="topline">Illustrative Formats of Certificates</div>
+  <p>5. The procedures performed in a limited assurance engagement vary in nature and timing from, and are less in extent than for, a reasonable assurance engagement; and consequently, the level of assurance obtained in a limited assurance engagement is substantially lower than the assurance that would have been obtained had a reasonable assurance engagement been performed. Accordingly, I/we have performed the following procedures in relation to the Statement presented to me/us:</p>
+  <p>a) Obtained documents viz. original deeds / valuation report to verify the value of property (residential flat/ commercial property, i.e. immoveable property, if any) forming part of the net assets.</p>
+  <p>b) Obtained invoices and bank statements to verify the value of movable property.</p>
+  <p>c) Obtained bank statements to verify the bank balances in savings/ current accounts, fixed deposits.</p>
+  <p>d) Obtained demat statement of the depository, to verify the investments held in the nature of the shares / mutual funds.</p>
+  <p>e) Obtained valuation report (if any), of the Jewellery mentioned in the statement, to verify the value of the same.</p>
+  <p>f) Obtained the loan statements to verify the loan from Bank including mortgage, forming part of liabilities.</p>
+  <p>g) Obtained the Credit Card balance statements to verify the credit card related liability.</p>
+  <p>h) I/we have obtained confirmations from the parties mentioned in the loan given to (assets)/ loan taken from (liabilities), in the statement.</p>
+  <p>i) Performed necessary inquiries with the Individual and obtained necessary clarification, from the individual.</p>
+  <p>I/we have relied upon the information and supporting details furnished in substantiation of the statement</p>
+  <p>6. I/we conducted my/our examination of the Statement in accordance with the Guidance Note on Reports or Certificates for Special Purposes (Revised 2016) issued by the Institute of Chartered Accountants of India (“ICAI”). The Guidance Note requires that I/we comply with the ethical requirements of the Code of Ethics issued by the ICAI.</p>
+  <p>7. I/we have complied with the relevant applicable requirements of the</p>
+  <div class="pageNo">47</div>
+ </section>
+
+ <section class="sheet pagebreak">
+  <div class="topline">HB on Certificates by Chartered Accountants: Comprehensive Checklist &amp; Formats</div>
+  <p>Standard on Quality Control (SQC) 1, Quality Control for Firms that Perform Audits and Reviews of Historical Financial Information, and Other Assurance and Related Services Engagements.</p>
+  <h3>Conclusion</h3>
+  <p>8. Based on the procedures carried out as mentioned above, and according to the information and explanations given to me/us, nothing has come to my/our attention that causes me/us to believe that the particulars mentioned in the Statement, which is prepared by Mr./ Mrs ... <b>${name || "[Name of the Individual]"}</b> and initialled by me/us for identification purpose, is not in accordance with the documentary evidence made available for verification as set out in paragraph 5 above.</p>
+  <h3>Restriction on Use</h3>
+  <p>9. This Certificate has been issued at the request of the … <b>${name || "[Name of the individual]"}</b> solely for the purpose of submission to … <b>${authority || "[Name of the authority]"}</b> for visa application purposes. This Certificate should not be used for any other purpose or by any person other than the addressee of this Certificate. Accordingly, I/we do not accept or assume any liability or any duty of care for any other purpose or to any other person to whom this Certificate is shown or into whose hands it may come without my/our prior consent in writing.</p>
+  <div class="sign">
+   For (${esc(CA.firmName)})<br>Chartered Accountants<br>(Firm’s Registration Number: ${esc(CA.frn)})<br>
+   <div style="height:12px"></div>
+   <img src="CA_SIGN.png" alt="CA Signature" style="width:125px;height:auto;max-height:55px;object-fit:contain;display:block;margin-bottom:4px;">
+   <img src="CA_STAMP.png" alt="CA Stamp" style="width:105px;height:auto;max-height:85px;object-fit:contain;display:block;margin-bottom:6px;">
+   ${esc(CA.memberName)}<br>${esc(CA.designation)}<br>Membership No: ${esc(CA.membershipNo)}<br>Place of signature: ${place}<br>UDIN: ${udin}<br>Date: ${cert}
+  </div>
+  <p><b>Enclosure:</b> Statement of Net Worth of Mr./Ms. ${name || "[Name of the individual]"} as on… ${statement}</p>
+  <div class="pageNo">48</div>
+ </section>
+
+ <section class="sheet pagebreak">
+  <div class="topline">Illustrative Formats of Certificates</div>
+  <h3 class="center">Statement of Net Worth of Mr./Ms. ${name || "[Name of the individual]"}<br>as on … ${statement}</h3>
+  <table>
+   <tr><th style="width:6%">S.<br>No.</th><th style="width:25%">Particulars</th><th style="width:18%">Identification details</th><th style="width:12%">Cost<br>(Rs.)</th><th style="width:22%">Market Value/<br>Value considered<br>for Net-worth (Rs.)</th><th style="width:17%">Basis of valuation</th></tr>
+   <tr class="assethead"><td></td><td>A. Assets</td><td></td><td></td><td></td><td></td></tr>
+   ${assetRows}
+   <tr class="total"><td></td><td>Total Assets (A)</td><td></td><td></td><td>${fmt(totals.a)}</td><td></td></tr>
+   <tr class="assethead"><td></td><td>B. Liabilities</td><td></td><td></td><td></td><td></td></tr>
+   ${liabilityRows}
+   <tr class="total"><td></td><td>Total Liabilities (B)</td><td></td><td></td><td>${fmt(totals.l)}</td><td></td></tr>
+   <tr class="total"><td></td><td>Net Worth (A - B)</td><td></td><td></td><td>${fmt(totals.n)}</td><td></td></tr>
+  </table>
+  <p class="smallnote">This Statement is initialed for identification purposes only and should be read along with Certificate dated … ${cert}</p>
+  <p style="margin-top:35px">Signature and stamp of the Practitioner</p>
+  <div class="pageNo">49</div>
+ </section>`;
+
+ document.getElementById("status").style.display="block";
+ document.getElementById("output").scrollIntoView({behavior:"smooth"});
+}
+
+function downloadPDF(){
+  generate();
+  const output = document.getElementById("output");
+  const oldTitle = document.title;
+  const client = document.getElementById("clientName").value.trim() || "Client";
+  document.title = "Net_Worth_Certificate_" + client.replace(/[^\w\-]+/g,"_");
+  window.print();
+  document.title = oldTitle;
+}
+
+function downloadWord(){
+  generate();
+  const client = document.getElementById("clientName").value.trim() || "Client";
+  const htmlContent = `<!DOCTYPE html><html><head><meta charset="utf-8">
+  <title>Net Worth Certificate - ${esc(client)}</title>
+  <style>
+  body{font-family:Arial,Helvetica,sans-serif;font-size:10.5pt;line-height:1.32;margin:25px}
+  .sheet{page-break-after:always}.sheet:last-child{page-break-after:auto}
+  h3{font-size:11pt}.title{font-size:15pt;font-weight:bold}
+  table{width:100%;border-collapse:collapse;font-size:9pt}
+  th,td{border:1px solid #333;padding:4px;vertical-align:top}
+  th{background:#d9d9d9}.total{background:#cfcfcf;font-weight:bold}
+  .topline{text-align:center;font-size:8.5pt;font-weight:bold;border-bottom:1px solid #222;padding-bottom:2px}
+  .pageNo{text-align:center;margin-top:20px;font-weight:bold}
+  </style></head><body>${document.getElementById("output").innerHTML}</body></html>`;
+  const blob = new Blob(["\ufeff", htmlContent], {type:"application/msword"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "Net_Worth_Certificate_" + client.replace(/[^\w\-]+/g,"_") + ".doc";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+
+function resetForm(){
+ document.querySelectorAll("input,textarea").forEach(e=>{if(e.id!=="signPlace")e.value=""});
+ document.getElementById("signPlace").value=CA.place;
+ buildForms();calculate();
+ document.getElementById("output").innerHTML="";
+ document.getElementById("status").style.display="none";
+}
+buildForms();calculate();document.getElementById("signPlace").value=CA.place;
+</script>
+</body>
+</html>
